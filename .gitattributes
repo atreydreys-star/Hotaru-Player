@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.so binary
+*.png binary
+*.webp binary
+*.jpg binary
+# Preserve the original licence bytes shipped inside the APK and unified diff context markers.
+licenses/Apache-2.0.txt -text whitespace=cr-at-eol
+*.patch whitespace=-blank-at-eol

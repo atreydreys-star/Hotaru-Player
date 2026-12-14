@@ -1,0 +1,9 @@
+Hotaru Player uses AndroidX Media3 by the Android Open Source Project under the
+Apache License 2.0 and a modified subset of FFmpeg 7.1.1 under the GNU Lesser
+General Public License, version 2.1 or later. The source distribution accompanying
+this APK contains the upstream FFmpeg source archive, the changes to the E-AC3
+encoder, native glue, build scripts, and the channel identification check.
+
+AndroidX Media3: https://github.com/androidx/media
+FFmpeg: https://ffmpeg.org/
+E-AC3 implementation reference: https://github.com/HG3112/md71

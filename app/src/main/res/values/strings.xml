@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name" translatable="false">Hotaru</string>
+    <string name="cache_used">Сейчас на диске\u2002%1$s</string>
+    <string name="cache_back">Назад\u2002%1$s</string>
+    <string name="cache_ahead">Вперёд\u2002%1$s</string>
+    <string name="cache_capped">При таком битрейте назад поместится около %1$s. Увеличь лимит или сократи запас.</string>
+    <string name="finishes_at">Конец в %1$s</string>
+    <string name="seek_delta">%1$s\u2003%2$s</string>
+    <string name="theme_help">OK — применить\u2003·\u2003Назад — отменить</string>
+    <string name="starts_in">Начнётся через %1$d с</string>
+</resources>

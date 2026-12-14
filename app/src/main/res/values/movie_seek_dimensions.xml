@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="movie_seek_track_height">6dp</dimen>
+    <dimen name="movie_seek_thumb_size">14dp</dimen>
+</resources>
