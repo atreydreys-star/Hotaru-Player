@@ -11,7 +11,7 @@ $guava=Get-ChildItem "$cache/modules-2/files-2.1/com.google.guava/guava" -Filter
 if (!$media -or !$guava -or !(Test-Path $sdk)){throw 'Build :app:assembleDebug first and verify Android SDK / Gradle paths.'}
 $output=New-Item -ItemType Directory -Path $BuildDir -Force
 $cp=(@($output.FullName)+@($media.FullName)+@($guava.FullName,$sdk)) -join [IO.Path]::PathSeparator
-$classes='CacheBudget','CacheSpace','ShadeRamp','BufferStatus','MovieEvictor','MovieTimeIndex','SurroundClock','Mp4TrackNames','ProjectorSignal','SleepTimer','PlayClock','ResumePoint','TrackLabel'
+$classes='CacheBudget','CacheSpace','ShadeRamp','BufferStatus','MovieEvictor','MovieTimeIndex','SurroundClock','Mp4TrackNames','ProjectorSignal','SleepTimer','PlayClock','ResumePoint','TrackLabel','ChannelOrder'
 $sources=@($classes | ForEach-Object { Join-Path $src ($_.ToString()+'.java') })
 $tests=Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*Check.java'
 & "$env:JAVA_HOME/bin/javac" -encoding UTF-8 -cp $cp -d $output.FullName $sources $tests.FullName

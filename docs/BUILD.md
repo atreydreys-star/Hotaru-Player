@@ -19,9 +19,9 @@
 
 В репозитории есть нативные библиотеки для `armeabi-v7a`, `arm64-v8a` и `x86_64`. Для обычной сборки APK компиляция FFmpeg не требуется. Секретных ключей в исходниках нет. Для установки собственной сборки рядом с релизом задайте другой `applicationId` и используйте свою подпись. Сохраните Java namespace для JNI.
 
-## Повторная сборка аудиокодера
+## Повторная сборка звукового модуля
 
-Архив **Hotaru-0.6.1-source.zip** в [релизе](https://github.com/atreydreys-star/Hotaru-Player/releases/tag/v0.6.1) включает оригинальный `upstream/ffmpeg-7.1.1.tar.xz`. При работе с Git используйте [этот архив FFmpeg](https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz). Проверьте SHA-256 перед распаковкой.
+В исходном архиве Hotaru есть `upstream/ffmpeg-7.1.1.tar.xz`. При работе с Git используйте [этот архив FFmpeg](https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz). Проверьте SHA-256 перед распаковкой.
 
 ```text
 733984395e0dbbe5c046abda2dc49a5544e7e0e1e2366bba849222ae9e3a03b1
@@ -34,7 +34,8 @@ set -eu
 PROJECT="$PWD"
 tar -xf upstream/ffmpeg-7.1.1.tar.xz -C upstream
 FFMPEG_SRC="$PROJECT/upstream/ffmpeg-7.1.1"
-(cd "$FFMPEG_SRC" && git apply --no-index "$PROJECT/native/ffmpeg-dependent.patch")
+(cd "$FFMPEG_SRC" && git -c core.autocrlf=false apply --no-index "$PROJECT/native/ffmpeg-dependent.patch")
+(cd "$FFMPEG_SRC" && git -c core.autocrlf=false apply --no-index --whitespace=nowarn "$PROJECT/native/ffmpeg-ac4.patch")
 
 for abi in armeabi-v7a arm64-v8a x86_64; do
     export HOTARU_ABI="$abi"
@@ -45,7 +46,11 @@ done
 ./gradlew :app:assembleRelease
 ```
 
-Файлы `native/surround.c`, `native/bridge.c` и `native/surround.h` входят в исходники. Сценарий `link.sh` позволяет повторно связать их с изменёнными архивами libavcodec и libavutil. Библиотека попадает в `app/src/main/jniLibs/<ABI>/libvalerionsurround.so`. Сценарий также собирает для выбранного ABI консольную программу `check-surround`.
+Сценарий `link.sh` связывает `native/surround.c`, `native/decode.c` и `native/bridge.c` с libavcodec, libavutil и libswresample. Библиотека попадает в `app/src/main/jniLibs/<ABI>/libvalerionsurround.so`. Сценарий собирает консольные программы `check-surround`, `check-truehd` и `check-ac4`. Последние две используют те же функции декодирования, что и плеер.
+
+Исходный код [декодера AC-4](https://github.com/ferrellsl/ffmpeg-ac4/tree/4374b419f9acaf0aa8be5328433cb62765718d85) и изменения для Hotaru входят в `native/ffmpeg-ac4.patch`. Нужны оба патча. Ветка ffmpeg-9.1 использована только как источник декодера. Базовая версия FFmpeg остаётся 7.1.1.
+
+Для проверки звука на Android используйте `check-truehd input.thd decoded.pcm roundtrip.ec3`. На вход подайте элементарный поток TrueHD без контейнера. Сопоставьте шестнадцатибитный PCM 48 кГц и результат независимого декодирования E-AC-3 с эталонной записью. Для `check-ac4 input.packets decoded.pcm` перед каждым пакетом записывайте его размер в байтах как беззнаковое 32-битное число с младшим байтом вперёд. Подойдут [сигналы Dolby](https://ott.dolby.com/OnDelKits/AC-4/Download_v140.html) из набора MP4.
 
 ## Как проверить восемь каналов
 

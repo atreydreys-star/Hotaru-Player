@@ -121,7 +121,7 @@ final class TrackMenu {
                 String name=title(f,type);
                 String detail="";
                 if(!subs){
-                    String mode=selected && actual!=null && !actual.isEmpty()?actual:AudioModes.expected(f,caps);
+                    String mode=selected && actual!=null && !actual.isEmpty()?actual:AudioModes.expected(f,caps,AudioModes.compatible(c));
                     detail=AudioModes.description(f,mode,true);
                 }
                 labels.add(new TvMenu.Item(name,detail,subs?R.drawable.ic_captions:R.drawable.ic_audio_track,!subs));

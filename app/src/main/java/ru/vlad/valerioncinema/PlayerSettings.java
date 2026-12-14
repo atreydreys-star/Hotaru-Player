@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 enum PlayerSettings {
+    AUDIO("Вывод звука", "audio_mode", R.drawable.ic_audio_track, 0,
+            new int[]{0,1,2}, new String[]{"Авто", "Прямая передача", "Совместимый"}),
     SEEK("Шаг перемотки", "seek_ms", R.drawable.ic_step, 10000,
             new int[]{5000, 10000, 15000, 30000}, new String[]{"5 с", "10 с", "15 с", "30 с"}),
     HIDE("Скрывать панель", "panel_timeout_ms", R.drawable.ic_clock, 5500,

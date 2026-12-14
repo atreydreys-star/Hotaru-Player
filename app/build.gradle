@@ -10,8 +10,8 @@ android {
         applicationId 'top.rootu.dddplayer.valerion'
         minSdk 28
         targetSdk 35
-        versionCode 194
-        versionName '0.6.1'
+        versionCode 196
+        versionName '0.6.3'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64' }
     }
     compileOptions {

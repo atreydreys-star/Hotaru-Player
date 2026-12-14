@@ -2,7 +2,13 @@ Hotaru Player uses AndroidX Media3 by the Android Open Source Project under the
 Apache License 2.0 and a modified subset of FFmpeg 7.1.1 under the GNU Lesser
 General Public License, version 2.1 or later. The source distribution accompanying
 this APK contains the upstream FFmpeg source archive, the changes to the E-AC3
-encoder, native glue, build scripts, and the channel identification check.
+encoder, audio decoders, libswresample, native glue, build scripts, and tests.
+
+The AC-4 decoder by Paul B Mahol and contributors is distributed under
+LGPL 2.1 or later. Hotaru adapts it for FFmpeg 7.1.1 with a larger KBD
+window, an ARM NEON QMF implementation and frame error handling.
+Source and changes are provided in native/ffmpeg-ac4.patch.
+https://github.com/ferrellsl/ffmpeg-ac4/tree/4374b419f9acaf0aa8be5328433cb62765718d85
 
 AndroidX Media3: https://github.com/androidx/media
 FFmpeg: https://ffmpeg.org/

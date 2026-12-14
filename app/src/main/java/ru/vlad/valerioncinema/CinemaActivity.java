@@ -175,6 +175,9 @@ public final class CinemaActivity extends Activity {
         playItem(incoming,index,requested,false);
     }
     private void playItem(EpisodeQueue incoming,int index,long requested,boolean externalStart) {
+        startItem(incoming,index,requested,externalStart,true);
+    }
+    private void startItem(EpisodeQueue incoming,int index,long requested,boolean externalStart,boolean allowAc4) {
         dispose();
         homeSettings=null;homeScreen=null;
         queue=incoming;queue.index=index;
@@ -195,6 +198,13 @@ public final class CinemaActivity extends Activity {
         cache=new MovieCache(this,u,httpHeaders);
         trackMenu=new TrackMenu(history,cache.trackNames);
         DefaultRenderersFactory factory=new DefaultRenderersFactory(this){
+            @Override protected void buildAudioRenderers(Context ctx,int mode,
+                    androidx.media3.exoplayer.mediacodec.MediaCodecSelector selector,boolean fallback,
+                    AudioSink sink,Handler events,androidx.media3.exoplayer.audio.AudioRendererEventListener listener,
+                    ArrayList<Renderer> renderers) {
+                if(AudioModes.compatible(ctx))renderers.add(new MovieAudioRenderer(events,listener,sink,allowAc4));
+                super.buildAudioRenderers(ctx,mode,selector,fallback,sink,events,listener,renderers);
+            }
             @Override protected AudioSink buildAudioSink(Context ctx,boolean floatOutput,boolean playbackParams) {
                 AudioSink sink=super.buildAudioSink(ctx,false,playbackParams);
                 TrackMenu movie=trackMenu;
@@ -251,6 +261,25 @@ public final class CinemaActivity extends Activity {
                     rename(metadata.title.toString());
             }
             @Override public void onPlayerError(PlaybackException e){
+                // Some AC-4 presentations need the system decoder. Retry this item
+                // only once, preserving the selected language and current position.
+                if(allowAc4 && e instanceof ExoPlaybackException && player!=null && !isFinishing()){
+                    ExoPlaybackException x=(ExoPlaybackException)e;
+                    Format f=x.rendererFormat;
+                    if(MovieAudioRenderer.NAME.equals(x.rendererName) && f!=null &&
+                            MimeTypes.AUDIO_AC4.equals(f.sampleMimeType)){
+                        ExoPlayer previous=player;
+                        boolean playing=previous.getPlayWhenReady();
+                        long at=previous.getCurrentPosition();
+                        handler.post(()->{
+                            if(player!=previous || isFinishing() || isDestroyed())return;
+                            startItem(queue,queue.index,at,false,false);
+                            if(!playing)player.pause();
+                            message("AC-4 воспроизводится через Android");
+                        });
+                        return;
+                    }
+                }
                 failed=true;
                 android.util.Log.e("ValerionAudio",e.getErrorCodeName());
                 if(!isFinishing())playbackError(e);
@@ -421,9 +450,19 @@ public final class CinemaActivity extends Activity {
     }
     private void chooseSetting(PlayerSettings option){
         List<TvMenu.Item> items=new ArrayList<>();
-        for(String label:option.labels)items.add(new TvMenu.Item(label,"",option.icon));
+        String[] hints={"Учитывать возможности устройства", "Передавать исходный звук, если доступно",
+                "TrueHD, DTS и AC-4 5.1 через плеер. Atmos в DD+ идёт напрямую."};
+        for(String label:option.labels)items.add(new TvMenu.Item(label,
+                option==PlayerSettings.AUDIO?hints[items.size()]:"",option.icon));
         controlsDialog=TvMenu.show(this,option.title,option.icon,items,option.selected(this),index->{
+            boolean restart=player!=null && option==PlayerSettings.AUDIO && option.selected(this)!=index;
             option.save(this,index);
+            if(restart){
+                boolean playing=player.getPlayWhenReady();
+                long resume=player.getCurrentPosition();
+                playItem(queue,queue.index,resume);
+                if(!playing)player.pause();
+            }
             if(panel!=null)panel.refreshControls();
             else if(homeScreen!=null)homeScreen.applyTheme(PlayerTheme.current(this));
             controls(option.title);

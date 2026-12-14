@@ -32,6 +32,7 @@ final class SurroundSink extends ForwardingAudioSink {
     private ByteBuffer currentInput;
     private int inputStart;
     private boolean pending;
+    private ChannelOrder order;
     private Format sinkFormat;
 
     SurroundSink(AudioSink sink, Report report) {
@@ -45,11 +46,13 @@ final class SurroundSink extends ForwardingAudioSink {
         Format in = config.format;
         channels = 0;
         sinkFormat = in;
+        boolean unchanged = identityMapping(config, in.channelCount);
+        order = unchanged ? null : ChannelOrder.permutation(config.outputChannelMapping.toArray(), in.channelCount);
         boolean multichannel = MimeTypes.AUDIO_RAW.equals(in.sampleMimeType)
                 && (in.channelCount == 6 || in.channelCount == 8)
                 && in.pcmEncoding == C.ENCODING_PCM_16BIT
                 && (in.sampleRate == 32000 || in.sampleRate == 44100 || in.sampleRate == 48000)
-                && identityMapping(config, in.channelCount);
+                && (unchanged || order != null);
         if (multichannel) {
             Format dolby = new Format.Builder().setSampleMimeType(MimeTypes.AUDIO_E_AC3)
                     .setChannelCount(in.channelCount).setSampleRate(in.sampleRate)
@@ -64,7 +67,8 @@ final class SurroundSink extends ForwardingAudioSink {
                 super.configure(converted);
                 String desc = AudioModes.output(dolby);
                 report.onAudio(desc);
-                Log.i("ValerionAudio", "PCM " + channels + "ch " + rate + " Hz -> " + desc);
+                Log.i("ValerionAudio", "PCM " + channels + "ch " + rate + " Hz -> " + desc
+                        + (order == null ? "" : " map " + config.outputChannelMapping));
                 return;
             }
         }
@@ -100,6 +104,7 @@ final class SurroundSink extends ForwardingAudioSink {
     }
 
     private void makePacket() throws WriteException {
+        if (order != null) order.reorder(pcm);
         if (encoder == 0) encoder = open(channels, rate);
         int size = encoder == 0 ? -1 : encode(encoder, pcm, channels, packet);
         if (size <= 0 || size > packet.capacity())
